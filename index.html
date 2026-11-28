@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#121D2B" />
+  <title>إلى سحابة… من السَّدَف 🤍</title>
+  <meta name="description" content="أنتِ سمّيتِني نورًا… وأنا صنعتُ لكِ من هذا النور احتفالًا. هدية يوم ميلاد تفاعلية خاصة إلى سحابة من السَّدَف." />
+
+  <!-- Open Graph لمشاركة الرابط بشكل جميل -->
+  <meta property="og:title" content="إلى سحابة… من السَّدَف 🤍" />
+  <meta property="og:description" content="أنتِ سمّيتِني نورًا… وأنا صنعتُ لكِ من هذا النور احتفالًا." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ar_AR" />
+
+  <!-- خط المراعي Almarai الأساسي + Amiri للمسة عنوان سحابة والسَّدَف -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@300;400;700;800&family=Amiri:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23121D2B'/%3E%3Cpath d='M32 10C33.4 23.6 40.4 30.6 54 32C40.4 33.4 33.4 40.4 32 54C30.6 40.4 23.6 33.4 10 32C23.6 30.6 30.6 23.6 32 10Z' fill='%23F3DBA4'/%3E%3C/svg%3E" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="light-level-1">
+  <!-- خلفية السماء المتدرجة وطبقات الضوء -->
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="sky-gradient"></div>
+    <div class="sunbeam-overlay" id="sunbeamOverlay"></div>
+    <div class="window-shadow-overlay" id="windowShadowOverlay"></div>
+    <canvas id="skyCanvas" class="sky-canvas"></canvas>
+    <div class="ambient-clouds" id="ambientClouds"></div>
+  </div>
+
+  <!-- النجمة الذهبية المرشدة المتحركة بين المشاهد -->
+  <div id="guidingStar" class="guiding-star-float" aria-hidden="true"></div>
+
+  <!-- طبقة انتقال ناعمة قابلة للتجاوز السريع -->
+  <div id="transitionVeil" class="transition-veil" aria-hidden="true">
+    <div class="transition-effect" id="transitionEffect"></div>
+    <button type="button" id="skipTransitionBtn" class="skip-transition-btn" aria-label="متابعة فورًا">متابعة فورًا</button>
+  </div>
+
+  <!-- شريط التحكم العلوي الأنيق (الرجوع + مؤشر النجوم الثماني + الصوت) -->
+  <header class="top-hud" role="banner">
+    <div class="top-hud-inner">
+      <button type="button" id="backBtn" class="hud-btn hud-btn--back" aria-label="الرجوع للمشهد السابق" hidden>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M9 6L15 12L9 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="hud-btn-label">رجوع</span>
+      </button>
+
+      <nav class="star-progress" id="starProgress" aria-label="تقدّم الرحلة عبر ثماني نجوم"></nav>
+
+      <button type="button" id="soundBtn" class="hud-btn hud-btn--sound" aria-label="تشغيل الصوت" aria-pressed="false">
+        <span class="sound-icon sound-icon--off" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M11 5L6 9H3V15H6L11 19V5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M22 9L16 15M16 9L22 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="sound-icon sound-icon--on" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M11 5L6 9H3V15H6L11 19V5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M15.5 8.5C16.8 9.8 16.8 14.2 15.5 15.5M18.8 5.8C21.5 8.5 21.5 15.5 18.8 18.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <!-- حاوية المشاهد الثمانية -->
+  <main id="stage" class="stage" role="main">
+    <!-- المشهد الأول: نجمة البداية -->
+    <section id="scene-1" class="scene scene--1" data-scene="1" aria-label="نجمة البداية">
+      <div class="scene-inner">
+        <div id="scene1Emblem"></div>
+
+        <div class="scene1-sky-piece">
+          <button type="button" id="heroStarBtn" class="hero-star-btn" aria-label="النجمة المرشدة — اضغطي للبدء">
+            <span class="hero-star-core" id="heroStarSlot"></span>
+          </button>
+          <div class="scene1-cloud-wrap" id="scene1CloudSlot">
+            <div class="raindrop-emitter" id="scene1Raindrop" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <div class="scene1-copy">
+          <h1 class="display-title" id="scene1Heading"></h1>
+          <p class="intro-copy" id="scene1Intro"></p>
+        </div>
+
+        <div class="scene-actions">
+          <button type="button" id="startJourneyBtn" class="btn btn--primary btn--glow"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- المشهد الثاني: غيث سحابة -->
+    <section id="scene-2" class="scene scene--2" data-scene="2" aria-label="غيث سحابة" hidden>
+      <div class="scene-inner">
+        <div class="flower-stage" id="flowerStage"></div>
+
+        <blockquote class="poetic-quote" id="scene2Quote"></blockquote>
+
+        <article class="glass-story-card" id="scene2Story"></article>
+
+        <div class="petal-card-wrap">
+          <button type="button" id="petalCardBtn" class="petal-card-btn">
+            <span class="petal-card-sparkle" aria-hidden="true">✦</span>
+            <span id="petalCardText"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- المشهد الثالث: أمنية وشموع -->
+    <section id="scene-3" class="scene scene--3" data-scene="3" aria-label="أمنية وشموع" hidden>
+      <div class="scene-inner">
+        <div class="celebration-stage">
+          <div class="cake-wrap" id="cakeSlot"></div>
+          <div class="kitty-guest" id="kittyGuestSlot">
+            <div class="kitty-figure" id="kittyCakeFigure"></div>
+            <p class="kitty-caption" id="kittyCaption"></p>
+          </div>
+        </div>
+
+        <div class="celebration-copy">
+          <h2 class="scene-title" id="scene3Heading"></h2>
+          <p class="body-copy" id="scene3Subtext"></p>
+        </div>
+
+        <!-- حالة ما قبل إطفاء الشموع -->
+        <div id="beforeCandlesBlock" class="wish-block">
+          <p class="wish-prompt" id="scene3WishPrompt"></p>
+          <button type="button" id="blowCandlesBtn" class="btn btn--primary btn--glow"></button>
+        </div>
+
+        <!-- حالة ما بعد إطفاء الشموع -->
+        <div id="afterCandlesBlock" class="prayer-card" hidden>
+          <p class="prayer-intro" id="scene3AfterIntro"></p>
+          <p class="prayer-body" id="scene3AfterPrayer"></p>
+          <div class="scene-actions">
+            <button type="button" id="toEnvelopeBtn" class="btn btn--primary"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- المشهد الرابع: ظرف من الدخان -->
+    <section id="scene-4" class="scene scene--4" data-scene="4" aria-label="ظرف من الدخان" hidden>
+      <div class="scene-inner">
+        <div class="envelope-cloud-stage">
+          <div class="envelope-smoke-halo" aria-hidden="true"></div>
+          <div class="envelope-container" id="envelopeContainer">
+            <div class="envelope-paper-back"></div>
+            <div class="envelope-letter-preview" aria-hidden="true">
+              <div class="letter-preview-lines">
+                <span></span><span></span><span></span>
+              </div>
+            </div>
+            <div class="envelope-pocket-front">
+              <div class="envelope-front-text">
+                <h2 class="envelope-title" id="scene4Title"></h2>
+                <p class="envelope-subtitle" id="scene4Subtitle"></p>
+              </div>
+            </div>
+            <div class="envelope-flap" id="envelopeFlap"></div>
+            <button type="button" id="waxSealBtn" class="wax-seal-btn" aria-label="افتحي الظرف بالضغط على الختم الذهبي">
+              <span class="seal-guiding-star" id="sealStarSlot" aria-hidden="true"></span>
+              <span id="waxSealSlot"></span>
+            </button>
+          </div>
+          <div class="envelope-carrier-cloud" id="envelopeCloudSlot"></div>
+        </div>
+
+        <p class="subtle-hint" id="scene4Hint"></p>
+        <div class="scene-actions">
+          <button type="button" id="openEnvelopeFallbackBtn" class="btn btn--ghost">افتحي الظرف</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- المشهد الخامس: رسالتكِ أضاءت المكان -->
+    <section id="scene-5" class="scene scene--5" data-scene="5" aria-label="رسالتكِ أضاءت المكان" hidden>
+      <div class="scene-inner">
+        <article class="ivory-stationery her-message-paper" id="herMessagePaper">
+          <div class="paper-window-dapple" aria-hidden="true"></div>
+          <div class="paper-top-ornament" aria-hidden="true">✦</div>
+          <p class="her-message-text" id="scene5HerMessage"></p>
+        </article>
+
+        <div id="illuminateActionWrap" class="scene-actions">
+          <button type="button" id="illuminateBtn" class="btn btn--primary btn--sun"></button>
+        </div>
+
+        <article id="alsadafReplyWrap" class="alsadaf-reply-card" hidden>
+          <div class="reply-paragraphs" id="scene5Reply"></div>
+          <div class="scene-actions">
+            <button type="button" id="toGiftsBtn" class="btn btn--primary btn--sun"></button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- المشهد السادس: هدايا بين النجوم -->
+    <section id="scene-6" class="scene scene--6" data-scene="6" aria-label="هدايا بين النجوم" hidden>
+      <div class="scene-inner">
+        <div class="scene-header-compact">
+          <h2 class="scene-title" id="scene6Heading"></h2>
+          <p class="subtle-hint" id="scene6Hint"></p>
+        </div>
+
+        <div class="gifts-grid" id="giftsGrid"></div>
+
+        <div class="scene-actions scene6-continue-wrap">
+          <button type="button" id="toFinalLetterBtn" class="btn btn--primary"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- المشهد السابع: رسالة لكِ -->
+    <section id="scene-7" class="scene scene--7" data-scene="7" aria-label="رسالة لكِ" hidden>
+      <div class="scene-inner scene-inner--letter">
+        <article class="ivory-stationery final-letter-paper">
+          <div class="letter-crest" aria-hidden="true">✦ ☁ ✦</div>
+          <h2 class="letter-salutation" id="scene7Heading"></h2>
+          <div class="letter-body" id="scene7Body"></div>
+          <div class="letter-signature" id="scene7Signature"></div>
+        </article>
+
+        <div class="scene-actions">
+          <button type="button" id="toConstellationBtn" class="btn btn--primary btn--glow"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- المشهد الثامن: كوكبة الحكاية -->
+    <section id="scene-8" class="scene scene--8" data-scene="8" aria-label="كوكبة الحكاية" hidden>
+      <div class="scene-inner scene-inner--finale">
+        <div class="constellation-wrapper" id="constellationWrapper">
+          <p class="constellation-caption" id="scene8Caption"></p>
+          <div class="constellation-stage" id="constellationSlot"></div>
+        </div>
+
+        <!-- شريط اختيار سريع للنجوم عند الضغط على «ارجعي لنجمتكِ المفضّلة» -->
+        <div id="starPickerPanel" class="star-picker-panel" hidden>
+          <p class="star-picker-hint" id="starPickerHint"></p>
+          <div class="star-picker-chips" id="starPickerChips"></div>
+        </div>
+
+        <article class="finale-keepsake-card" id="finaleCard">
+          <div id="finaleEmblemSlot"></div>
+          <div class="finale-card-text" id="scene8CardText"></div>
+          <p class="finale-card-signature" id="scene8Signature"></p>
+        </article>
+
+        <div class="finale-actions">
+          <button type="button" id="saveCardBtn" class="btn btn--primary btn--glow"></button>
+          <button type="button" id="revisitStarBtn" class="btn btn--secondary"></button>
+          <button type="button" id="replayBtn" class="btn btn--ghost"></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- نافذة عرض الهدية المفتوحة -->
+  <div id="giftModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="giftModalTitle" hidden>
+    <div class="modal-card gift-modal-card">
+      <button type="button" id="closeGiftModalBtn" class="modal-close-btn" aria-label="إغلاق الهدية">✕</button>
+      <div class="gift-modal-badge" id="giftModalBadge"></div>
+      <h3 class="gift-modal-title" id="giftModalTitle"></h3>
+      <div class="gift-modal-body" id="giftModalBody"></div>
+      <div class="modal-footer">
+        <button type="button" id="giftModalDoneBtn" class="btn btn--secondary">العودة للهدايا</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة معاينة وحفظ البطاقة الختامية (مناسبة جدًا لسفاري على الآيفون) -->
+  <div id="cardModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cardModalTitle" hidden>
+    <div class="modal-card card-preview-modal">
+      <button type="button" id="closeCardModalBtn" class="modal-close-btn" aria-label="إغلاق">✕</button>
+      <h3 class="gift-modal-title" id="cardModalTitle"></h3>
+      <p class="card-modal-hint" id="cardModalHint"></p>
+      <div class="card-preview-frame">
+        <img id="cardPreviewImg" alt="بطاقة ذكرى إلى سحابة من السَّدَف" />
+      </div>
+      <div class="modal-footer modal-footer--row">
+        <button type="button" id="cardDownloadAgainBtn" class="btn btn--primary"></button>
+        <button type="button" id="cardShareBtn" class="btn btn--secondary" hidden>مشاركة / حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- نصوص النظام والمنطق بالترتيب (تعمل بسلاسة على GitHub Pages ومحليًا دون بناء) -->
+  <script defer src="js/content.js"></script>
+  <script defer src="js/art.js"></script>
+  <script defer src="js/sky.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/card.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
